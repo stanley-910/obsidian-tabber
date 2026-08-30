@@ -13,8 +13,24 @@
 	display: none;
 }
 
+/* Flat, quick-switcher-style filter input: no box, no theme focus ring,
+   just a hairline divider below. */
+.tabstack-modal .tabstack-input,
+.tabstack-modal .tabstack-input:focus,
+.tabstack-modal .tabstack-input:focus-visible,
+.tabstack-modal .tabstack-input:hover {
+	border: none;
+	border-bottom: 1px solid var(--background-modifier-border);
+	outline: none;
+	box-shadow: none;
+	background-color: transparent;
+	border-radius: 0;
+}
+
 .tabstack-input {
 	width: 100%;
+	font-size: var(--font-ui-medium);
+	padding: var(--size-4-2) var(--size-4-1);
 	margin-bottom: var(--size-4-2);
 }
 
