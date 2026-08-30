@@ -1,0 +1,57 @@
+# TabStack — spec
+
+A from-scratch Obsidian tab switcher. Not a fork of Vinzent03/tab-switcher.
+Leverages native workspace APIs (`setActiveLeaf`, `leaf.activeTime`,
+`iterateAllLeaves`, fuzzy search helpers) — no monkey-patching.
+
+## Interaction model
+
+`Ctrl+Tab` opens a vertical switcher modal listing open tabs. The modal is a
+real filterable list, not just a flash-cycle overlay.
+
+### Keymap (modal open)
+
+| Keys                    | Action                                  |
+| ----------------------- | --------------------------------------- |
+| `Ctrl+Tab` / `Tab`      | selection down                          |
+| `Ctrl+Shift+Tab` / `Shift+Tab` | selection up                     |
+| `Ctrl+J` / `Ctrl+K`     | selection down / up (vim)               |
+| typed text              | fuzzy filter the list                   |
+| `Enter`                 | commit — stay on selected tab           |
+| `Shift+Enter` / `Esc`   | exit — return to the original tab       |
+| `Ctrl+S`                | commit (alt binding) — TBC, see Q2      |
+
+### Preview mode (setting, on by default)
+
+As the selection moves, the selected tab is activated **in the background**
+(`setActiveLeaf` with `focus: false`) so you see the real tab behind the
+modal; the modal dims (configurable opacity) to make the preview readable.
+`Enter` is then a no-op commit — you are already on the tab. Exit restores
+the original leaf.
+
+## Settings
+
+- **Ordering**: MRU (default) | layout order (left→right, window order).
+- **Preview**: on/off; modal dim strength while previewing.
+- **Scope**: skip pinned tabs; include/exclude sidebars; same-window only.
+- **Commit on Ctrl release**: pending Q1.
+
+## Open questions
+
+- **Q1 — Ctrl release**: browser-style (release commits) vs sticky modal
+  (only Enter/Esc exits). Typing a filter requires releasing Ctrl, so pure
+  browser-style conflicts with filtering. Proposed hybrid: release commits
+  *unless* the modal was "engaged" (typed text or used J/K), which makes it
+  sticky. Awaiting decision.
+- **Q2 — Ctrl+S**: interpreted as an alternate commit key. Could instead mean
+  "open in split". Confirm.
+
+## Architecture
+
+- `src/main.ts` — plugin entry: commands, settings load, global key handling.
+- `src/session.ts` — `SwitchSession`: snapshots ordered leaves at open,
+  owns selection index, preview/commit/revert. One session per modal open.
+- `src/modal.ts` — `SwitcherModal`: rendering, filter input, key routing.
+  Dumb view; delegates all state to the session.
+- `src/ordering.ts` — ordering strategies (MRU, layout).
+- `src/settings.ts` — settings tab + defaults.
