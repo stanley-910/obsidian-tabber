@@ -1,4 +1,4 @@
-import { Plugin } from 'obsidian';
+import { Notice, Plugin } from 'obsidian';
 import { SwitchSession } from './session';
 import {
 	DEFAULT_SETTINGS,
@@ -70,6 +70,7 @@ export default class TabStackPlugin extends Plugin {
 		}
 		const session = new SwitchSession(this);
 		if (!session.viable) {
+			new Notice('Only one tab open — nothing to switch to.');
 			return;
 		}
 		this.session = session;
