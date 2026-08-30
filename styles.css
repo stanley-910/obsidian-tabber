@@ -1,8 +1,62 @@
-/*
+.tabstack-modal {
+	width: min(480px, 90vw);
+}
 
-This CSS file will be included with your plugin, and
-available in the app when your plugin is enabled.
+.tabstack-input {
+	width: 100%;
+	margin-bottom: var(--size-4-2);
+}
 
-If your plugin does not need CSS, delete this file.
+.tabstack-list {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	max-height: 50vh;
+	overflow-y: auto;
+}
 
-*/
+.tabstack-row {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	padding: var(--size-4-1) var(--size-4-2);
+	border-radius: var(--radius-s);
+	cursor: var(--cursor);
+}
+
+.tabstack-row.is-selected {
+	background-color: var(--background-modifier-hover);
+}
+
+.tabstack-row-icon {
+	display: flex;
+	color: var(--icon-color);
+}
+
+.tabstack-row-title {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tabstack-row-pin {
+	display: flex;
+	color: var(--text-faint);
+}
+
+.tabstack-empty {
+	color: var(--text-muted);
+	padding: var(--size-4-2);
+	text-align: center;
+}
+
+/* Preview mode: hide the backdrop so the previewed tab is actually
+   visible, and fade the modal itself to the configured opacity. */
+.tabstack-previewing .modal-bg {
+	opacity: 0;
+}
+
+.tabstack-previewing .modal {
+	opacity: var(--tabstack-preview-opacity, 0.5);
+}
