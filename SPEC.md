@@ -19,7 +19,7 @@ real filterable list, not just a flash-cycle overlay.
 | typed text              | fuzzy filter the list                   |
 | `Enter`                 | commit — stay on selected tab           |
 | `Shift+Enter` / `Esc`   | exit — return to the original tab       |
-| `Ctrl+S`                | commit (alt binding) — TBC, see Q2      |
+| `Ctrl+S`                | commit while Ctrl is still held         |
 
 ### Preview mode (setting, on by default)
 
@@ -34,17 +34,17 @@ the original leaf.
 - **Ordering**: MRU (default) | layout order (left→right, window order).
 - **Preview**: on/off; modal dim strength while previewing.
 - **Scope**: skip pinned tabs; include/exclude sidebars; same-window only.
-- **Commit on Ctrl release**: pending Q1.
+## Modal lifetime (resolved Q1)
 
-## Open questions
+Releasing Ctrl commits **only on the quick-switch fast path**: exactly one
+navigation step taken (single `Ctrl+Tab` → previous tab). Any second
+navigation action (another `Ctrl+Tab`, `Ctrl+Shift+Tab`, `Ctrl+J`/`K`) or
+any typed filter text makes the modal **sticky**: Ctrl release is then a
+no-op and only `Enter` / `Ctrl+S` (commit) or `Shift+Enter` / `Esc`
+(revert) closes it.
 
-- **Q1 — Ctrl release**: browser-style (release commits) vs sticky modal
-  (only Enter/Esc exits). Typing a filter requires releasing Ctrl, so pure
-  browser-style conflicts with filtering. Proposed hybrid: release commits
-  *unless* the modal was "engaged" (typed text or used J/K), which makes it
-  sticky. Awaiting decision.
-- **Q2 — Ctrl+S**: interpreted as an alternate commit key. Could instead mean
-  "open in split". Confirm.
+`Ctrl+S` exists because in sticky mode Ctrl is often still held; it commits
+without moving the hand to Enter. (Resolved Q2 — "open in split" rejected.)
 
 ## Architecture
 
