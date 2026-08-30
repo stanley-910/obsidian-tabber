@@ -25,15 +25,18 @@ real filterable list, not just a flash-cycle overlay.
 
 As the selection moves, the selected tab is activated **in the background**
 (`setActiveLeaf` with `focus: false`) so you see the real tab behind the
-modal; the modal dims (configurable opacity) to make the preview readable.
-`Enter` is then a no-op commit — you are already on the tab. Exit restores
-the original leaf.
+modal; the backdrop is removed so the preview is fully visible (the modal
+itself stays opaque — no dimming). `Enter` is then a no-op commit — you are
+already on the tab. Exit restores the original leaf.
+
+The modal sits top-center (quick-switcher style), no close button.
 
 ## Settings
 
 - **Ordering**: MRU (default) | layout order (left→right, window order).
-- **Preview**: on/off; modal dim strength while previewing.
+- **Preview**: on/off.
 - **Scope**: skip pinned tabs; include/exclude sidebars; same-window only.
+
 ## Modal lifetime (resolved Q1)
 
 Releasing Ctrl commits **only on the quick-switch fast path**: exactly one

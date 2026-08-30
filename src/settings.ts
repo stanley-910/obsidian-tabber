@@ -6,8 +6,6 @@ export type OrderingMode = 'mru' | 'layout';
 export interface TabStackSettings {
 	ordering: OrderingMode;
 	preview: boolean;
-	/** Modal opacity (percent) while a background preview is showing. */
-	previewDim: number;
 	skipPinned: boolean;
 	includeSidebars: boolean;
 	sameWindowOnly: boolean;
@@ -16,7 +14,6 @@ export interface TabStackSettings {
 export const DEFAULT_SETTINGS: TabStackSettings = {
 	ordering: 'mru',
 	preview: true,
-	previewDim: 50,
 	skipPinned: false,
 	includeSidebars: false,
 	sameWindowOnly: true,
@@ -58,22 +55,6 @@ export class TabStackSettingTab extends PluginSettingTab {
 					.setValue(this.plugin.settings.preview)
 					.onChange(async (value) => {
 						this.plugin.settings.preview = value;
-						await this.plugin.saveSettings();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName('Switcher opacity while previewing')
-			.setDesc(
-				'How visible the switcher stays while a preview is showing (percent).'
-			)
-			.addSlider((s) =>
-				s
-					.setLimits(10, 100, 5)
-					.setDynamicTooltip()
-					.setValue(this.plugin.settings.previewDim)
-					.onChange(async (value) => {
-						this.plugin.settings.previewDim = value;
 						await this.plugin.saveSettings();
 					})
 			);

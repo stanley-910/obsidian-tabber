@@ -63,12 +63,9 @@ export class SwitcherModal extends Modal {
 
 	onOpen(): void {
 		this.modalEl.addClass('tabstack-modal');
+		this.containerEl.addClass('tabstack-container');
 		if (this.plugin.settings.preview) {
 			this.containerEl.addClass('tabstack-previewing');
-			this.modalEl.style.setProperty(
-				'--tabstack-preview-opacity',
-				String(this.plugin.settings.previewDim / 100)
-			);
 		}
 		this.inputEl = this.contentEl.createEl('input', {
 			type: 'text',

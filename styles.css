@@ -1,5 +1,16 @@
+/* Pin the switcher top-center (quick-switcher style) instead of
+   vertically centered. */
+.tabstack-container {
+	align-items: flex-start;
+}
+
 .tabstack-modal {
 	width: min(480px, 90vw);
+	margin-top: 12vh;
+}
+
+.tabstack-modal .modal-close-button {
+	display: none;
 }
 
 .tabstack-input {
@@ -51,12 +62,8 @@
 	text-align: center;
 }
 
-/* Preview mode: hide the backdrop so the previewed tab is actually
-   visible, and fade the modal itself to the configured opacity. */
+/* Preview mode: no backdrop, so the previewed tab is fully visible
+   behind the switcher. */
 .tabstack-previewing .modal-bg {
 	opacity: 0;
-}
-
-.tabstack-previewing .modal {
-	opacity: var(--tabstack-preview-opacity, 0.5);
 }
