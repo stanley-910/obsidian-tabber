@@ -28,8 +28,8 @@ export class SwitchSession {
 	private readonly originalLeaf: WorkspaceLeaf | null;
 	private rows: SwitcherRow[];
 	private selectionIndex = 0;
-	private navCount = 0;
 	private sticky = false;
+	private stickyTimer: number | null = null;
 	private outcome: Outcome = 'pending';
 	private holdModifiers: ReadonlySet<string> = new Set();
 	private readonly modal: SwitcherModal;
@@ -61,12 +61,19 @@ export class SwitchSession {
 	 * @param heldModifiers modifier keys physically held when the trigger
 	 * command fired; releasing them all is the quick-switch commit gesture.
 	 * Empty (e.g. command palette) means there is nothing to release, so the
-	 * modal starts sticky.
+	 * modal starts sticky. Otherwise stickiness is purely time-based:
+	 * holding past the configured delay makes the modal stick.
 	 */
 	start(direction: 1 | -1, heldModifiers: ReadonlySet<string>): void {
 		this.holdModifiers = new Set(heldModifiers);
 		if (this.holdModifiers.size === 0) {
 			this.sticky = true;
+		} else {
+			this.stickyTimer = window.setTimeout(() => {
+				if (this.outcome === 'pending') {
+					this.sticky = true;
+				}
+			}, this.plugin.settings.stickyHoldMs);
 		}
 		if (this.originalLeaf) {
 			const index = this.leaves.indexOf(this.originalLeaf);
@@ -81,10 +88,6 @@ export class SwitchSession {
 	move(delta: 1 | -1): void {
 		if (this.rows.length === 0) {
 			return;
-		}
-		this.navCount++;
-		if (this.navCount >= 2) {
-			this.sticky = true;
 		}
 		this.selectionIndex =
 			(this.selectionIndex + delta + this.rows.length) % this.rows.length;
@@ -127,12 +130,8 @@ export class SwitchSession {
 				return;
 			}
 		}
-		// Quick-switch fast path: exactly one nav step, modifier released.
-		if (this.navCount === 1) {
-			this.commit();
-		} else {
-			this.sticky = true;
-		}
+		// Released before the sticky delay: commit the current selection.
+		this.commit();
 	}
 
 	commit(): void {
@@ -157,6 +156,9 @@ export class SwitchSession {
 	 * unresolved close counts as revert.
 	 */
 	onModalClosed(): void {
+		if (this.stickyTimer !== null) {
+			window.clearTimeout(this.stickyTimer);
+		}
 		const target =
 			this.outcome === 'commit'
 				? (this.selectedLeaf() ?? this.originalLeaf)

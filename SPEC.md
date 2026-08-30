@@ -35,16 +35,23 @@ The modal sits top-center (quick-switcher style), no close button.
 
 - **Ordering**: MRU (default) | layout order (left→right, window order).
 - **Preview**: on/off.
+- **Hold-to-stick delay**: ms of modifier hold before the modal goes sticky
+  (default 500).
 - **Scope**: skip pinned tabs; include/exclude sidebars; same-window only.
 
-## Modal lifetime (resolved Q1)
+## Modal lifetime (resolved Q1, revised: time-based)
 
-Releasing Ctrl commits **only on the quick-switch fast path**: exactly one
-navigation step taken (single `Ctrl+Tab` → previous tab). Any second
-navigation action (another `Ctrl+Tab`, `Ctrl+Shift+Tab`, `Ctrl+J`/`K`) or
-any typed filter text makes the modal **sticky**: Ctrl release is then a
+Stickiness is purely **time-based**. Opening the switcher with a held
+modifier starts a timer (default 500 ms, configurable). Release the
+modifier before it fires and the current selection is committed
+immediately — regardless of how many navigation steps were taken. Still
+holding when the timer fires makes the modal **sticky**: release is then a
 no-op and only `Enter` / `Ctrl+S` (commit) or `Shift+Enter` / `Esc`
-(revert) closes it.
+(revert) closes it. Opened with no modifier held (command palette), the
+modal is sticky from the start.
+
+(Superseded rule, kept for history: sticky used to trigger on the second
+navigation step or first typed character.)
 
 `Ctrl+S` exists because in sticky mode Ctrl is often still held; it commits
 without moving the hand to Enter. (Resolved Q2 — "open in split" rejected.)

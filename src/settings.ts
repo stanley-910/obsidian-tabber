@@ -6,6 +6,8 @@ export type OrderingMode = 'mru' | 'layout';
 export interface TabStackSettings {
 	ordering: OrderingMode;
 	preview: boolean;
+	/** Hold the trigger modifier this long (ms) and the modal goes sticky. */
+	stickyHoldMs: number;
 	skipPinned: boolean;
 	includeSidebars: boolean;
 	sameWindowOnly: boolean;
@@ -14,6 +16,7 @@ export interface TabStackSettings {
 export const DEFAULT_SETTINGS: TabStackSettings = {
 	ordering: 'mru',
 	preview: true,
+	stickyHoldMs: 500,
 	skipPinned: false,
 	includeSidebars: false,
 	sameWindowOnly: true,
@@ -55,6 +58,22 @@ export class TabStackSettingTab extends PluginSettingTab {
 					.setValue(this.plugin.settings.preview)
 					.onChange(async (value) => {
 						this.plugin.settings.preview = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl)
+			.setName('Hold-to-stick delay')
+			.setDesc(
+				'Hold the trigger modifier longer than this (milliseconds) and the switcher stays open after release. Release sooner and it commits immediately.'
+			)
+			.addSlider((s) =>
+				s
+					.setLimits(100, 1500, 50)
+					.setDynamicTooltip()
+					.setValue(this.plugin.settings.stickyHoldMs)
+					.onChange(async (value) => {
+						this.plugin.settings.stickyHoldMs = value;
 						await this.plugin.saveSettings();
 					})
 			);
