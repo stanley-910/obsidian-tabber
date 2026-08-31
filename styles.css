@@ -7,9 +7,14 @@
 .tabstack-modal {
 	width: min(480px, 90vw);
 	margin-top: 12vh;
+	padding-top: var(--size-4-2);
 }
 
-.tabstack-modal .modal-close-button {
+/* No close button (newer Obsidian uses .modal-header-button, older
+   .modal-close-button) and no empty header block eating vertical space. */
+.tabstack-modal .modal-close-button,
+.tabstack-modal .modal-header-button,
+.tabstack-modal .modal-header {
 	display: none;
 }
 
@@ -44,9 +49,9 @@
 
 .tabstack-row {
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	gap: var(--size-4-2);
-	padding: var(--size-4-1) var(--size-4-2);
+	padding: var(--size-4-2) var(--size-4-2);
 	border-radius: var(--radius-s);
 	cursor: var(--cursor);
 }
@@ -58,10 +63,46 @@
 .tabstack-row-icon {
 	display: flex;
 	color: var(--icon-color);
+	margin-top: 3px;
+}
+
+.tabstack-row-content {
+	flex: 1;
+	min-width: 0;
 }
 
 .tabstack-row-title {
-	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Breadcrumb rows (folder, tags) under the title — switcher-plus style. */
+.tabstack-breadcrumb-row {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.tabstack-breadcrumb-row + .tabstack-breadcrumb-row {
+	margin-top: 2px;
+}
+
+.tabstack-breadcrumb-icon {
+	display: flex;
+	align-items: center;
+	flex-shrink: 0;
+	color: var(--text-faint);
+}
+
+.tabstack-breadcrumb-icon svg {
+	width: 1em;
+	height: 1em;
+}
+
+.tabstack-breadcrumb {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;

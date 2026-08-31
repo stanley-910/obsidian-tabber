@@ -18,8 +18,13 @@ real filterable list, not just a flash-cycle overlay.
 | `Ctrl+J` / `Ctrl+K`     | selection down / up (vim)               |
 | typed text              | fuzzy filter the list                   |
 | `Enter`                 | commit — stay on selected tab           |
+| `Cmd+Enter`             | open selected in a split right of origin |
+| `Alt+X`                 | close selected tab, stay in switcher    |
 | `Shift+Enter` / `Esc`   | exit — return to the original tab       |
 | `Ctrl+S`                | commit while Ctrl is still held         |
+
+Rows show the tab title with folder and tags breadcrumbs beneath
+(switcher-plus style).
 
 ### Preview mode (setting, on by default)
 

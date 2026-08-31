@@ -13,7 +13,7 @@ export interface SwitcherRow {
 	match: SearchResult | null;
 }
 
-type Outcome = 'pending' | 'commit' | 'revert';
+type Outcome = 'pending' | 'commit' | 'split' | 'revert';
 
 /**
  * One switching interaction, from modal open to commit/revert. Owns all
@@ -25,7 +25,7 @@ type Outcome = 'pending' | 'commit' | 'revert';
  */
 export class SwitchSession {
 	private readonly leaves: WorkspaceLeaf[];
-	private readonly originalLeaf: WorkspaceLeaf | null;
+	private originalLeaf: WorkspaceLeaf | null;
 	private rows: SwitcherRow[];
 	private selectionIndex = 0;
 	private sticky = false;
@@ -142,6 +142,43 @@ export class SwitchSession {
 		this.modal.close();
 	}
 
+	/** Open the selected tab's view in a new split right of the origin. */
+	commitToSplit(): void {
+		if (this.outcome !== 'pending' || !this.selectedLeaf()) {
+			return;
+		}
+		this.outcome = 'split';
+		this.modal.close();
+	}
+
+	/** Close the selected tab and stay in the switcher. */
+	closeSelectedTab(): void {
+		const row = this.rows[this.selectionIndex];
+		if (!row) {
+			return;
+		}
+		// Managing tabs is deliberate engagement; never quick-commit out of it.
+		this.sticky = true;
+		const leaf = row.leaf;
+		if (leaf === this.originalLeaf) {
+			this.originalLeaf = null;
+		}
+		leaf.detach();
+		const leafIndex = this.leaves.indexOf(leaf);
+		if (leafIndex >= 0) {
+			this.leaves.splice(leafIndex, 1);
+		}
+		this.rows.splice(this.selectionIndex, 1);
+		if (this.leaves.length === 0) {
+			this.revert();
+			return;
+		}
+		if (this.selectionIndex >= this.rows.length) {
+			this.selectionIndex = Math.max(0, this.rows.length - 1);
+		}
+		this.afterSelectionChange();
+	}
+
 	revert(): void {
 		if (this.outcome !== 'pending') {
 			return;
@@ -159,13 +196,35 @@ export class SwitchSession {
 		if (this.stickyTimer !== null) {
 			window.clearTimeout(this.stickyTimer);
 		}
-		const target =
-			this.outcome === 'commit'
-				? (this.selectedLeaf() ?? this.originalLeaf)
-				: this.originalLeaf;
-		if (target) {
-			this.plugin.app.workspace.setActiveLeaf(target, { focus: true });
+		const workspace = this.plugin.app.workspace;
+		let target: WorkspaceLeaf | null;
+		if (this.outcome === 'commit') {
+			target = this.selectedLeaf() ?? this.originalLeaf;
+		} else if (this.outcome === 'split') {
+			const source = this.selectedLeaf();
+			if (source) {
+				const anchor = this.originalLeaf ?? source;
+				const newLeaf = workspace.createLeafBySplit(
+					anchor,
+					'vertical'
+				);
+				void newLeaf.setViewState(source.getViewState());
+				target = newLeaf;
+			} else {
+				target = this.originalLeaf;
+			}
+		} else {
+			target = this.originalLeaf;
 		}
+		// Defer past Modal's own close cleanup, which restores focus to the
+		// element focused before the modal opened and would otherwise put
+		// the cursor back in the origin pane (the "selection didn't move"
+		// bug when committing to a leaf in another split).
+		window.setTimeout(() => {
+			if (target) {
+				workspace.setActiveLeaf(target, { focus: true });
+			}
+		}, 0);
 		this.plugin.onSessionEnd(this);
 	}
 

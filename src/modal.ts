@@ -1,4 +1,11 @@
-import { Modal, renderMatches, setIcon } from 'obsidian';
+import {
+	FileView,
+	getAllTags,
+	Modal,
+	renderMatches,
+	setIcon,
+	TFile,
+} from 'obsidian';
 import type TabStackPlugin from './main';
 import type { SwitchSession } from './session';
 
@@ -11,6 +18,9 @@ export class SwitcherModal extends Modal {
 		private session: SwitchSession
 	) {
 		super(plugin.app);
+		// The session decides which leaf gets focus after close; the
+		// modal must not restore focus to the pre-open element on top.
+		this.shouldRestoreSelection = false;
 		this.registerKeys();
 	}
 
@@ -55,8 +65,16 @@ export class SwitcherModal extends Modal {
 			this.session.commit();
 			return false;
 		});
+		this.scope.register(['Mod'], 'Enter', () => {
+			this.session.commitToSplit();
+			return false;
+		});
 		this.scope.register(['Shift'], 'Enter', () => {
 			this.session.revert();
+			return false;
+		});
+		this.scope.register(['Alt'], 'X', () => {
+			this.session.closeSelectedTab();
 			return false;
 		});
 	}
@@ -97,13 +115,15 @@ export class SwitcherModal extends Modal {
 			const rowEl = this.listEl.createDiv({ cls: 'tabstack-row' });
 			const iconEl = rowEl.createSpan({ cls: 'tabstack-row-icon' });
 			setIcon(iconEl, row.leaf.view.getIcon());
-			const titleEl = rowEl.createSpan({ cls: 'tabstack-row-title' });
+			const contentEl = rowEl.createDiv({ cls: 'tabstack-row-content' });
+			const titleEl = contentEl.createDiv({ cls: 'tabstack-row-title' });
 			const title = row.leaf.getDisplayText();
 			if (row.match) {
 				renderMatches(titleEl, title, row.match.matches);
 			} else {
 				titleEl.setText(title);
 			}
+			this.renderBreadcrumbs(contentEl, row.leaf.view);
 			if (row.leaf.getViewState().pinned) {
 				setIcon(rowEl.createSpan({ cls: 'tabstack-row-pin' }), 'pin');
 			}
@@ -115,6 +135,41 @@ export class SwitcherModal extends Modal {
 				this.session.selectAndCommit(index);
 			});
 		});
+	}
+
+	/** Folder and tags rows under the title, switcher-plus style. */
+	private renderBreadcrumbs(contentEl: HTMLElement, view: unknown): void {
+		const file =
+			view instanceof FileView && view.file instanceof TFile
+				? view.file
+				: null;
+		if (!file) {
+			return;
+		}
+		if (file.parent) {
+			this.breadcrumb(contentEl, 'folder-open', file.parent.path);
+		}
+		const cache = this.plugin.app.metadataCache.getFileCache(file);
+		const tags = cache ? (getAllTags(cache) ?? []) : [];
+		if (tags.length > 0) {
+			this.breadcrumb(
+				contentEl,
+				'tag',
+				tags
+					.slice(0, 3)
+					.map((t) => t.replace(/^#/, ''))
+					.join(' ')
+			);
+		}
+	}
+
+	private breadcrumb(parent: HTMLElement, icon: string, text: string): void {
+		const rowEl = parent.createDiv({ cls: 'tabstack-breadcrumb-row' });
+		setIcon(
+			rowEl.createSpan({ cls: 'tabstack-breadcrumb-icon' }),
+			icon
+		);
+		rowEl.createSpan({ cls: 'tabstack-breadcrumb', text });
 	}
 
 	onClose(): void {
