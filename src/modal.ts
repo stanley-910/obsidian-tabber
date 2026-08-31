@@ -85,6 +85,7 @@ export class SwitcherModal extends Modal {
 		if (this.plugin.settings.preview) {
 			this.containerEl.addClass('tabstack-previewing');
 		}
+		this.listEl = this.contentEl.createDiv({ cls: 'tabstack-list' });
 		this.inputEl = this.contentEl.createEl('input', {
 			type: 'text',
 			cls: 'tabstack-input',
@@ -93,7 +94,6 @@ export class SwitcherModal extends Modal {
 		this.inputEl.addEventListener('input', () => {
 			this.session.setFilter(this.inputEl.value);
 		});
-		this.listEl = this.contentEl.createDiv({ cls: 'tabstack-list' });
 		this.inputEl.focus();
 		this.render();
 	}

@@ -18,14 +18,15 @@
 	display: none;
 }
 
-/* Flat, quick-switcher-style filter input: no box, no theme focus ring,
-   just a hairline divider below. */
+/* Flat, quick-switcher-style filter input below the list: no box, no
+   theme focus ring, just a faint hairline divider above. */
 .tabstack-modal .tabstack-input,
 .tabstack-modal .tabstack-input:focus,
 .tabstack-modal .tabstack-input:focus-visible,
 .tabstack-modal .tabstack-input:hover {
 	border: none;
-	border-bottom: 1px solid var(--background-modifier-border);
+	border-top: 1px solid
+		color-mix(in srgb, var(--background-modifier-border) 50%, transparent);
 	outline: none;
 	box-shadow: none;
 	background-color: transparent;
@@ -36,7 +37,7 @@
 	width: 100%;
 	font-size: var(--font-ui-medium);
 	padding: var(--size-4-2) var(--size-4-1);
-	margin-bottom: var(--size-4-2);
+	margin-top: var(--size-4-2);
 }
 
 .tabstack-list {
