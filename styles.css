@@ -32,7 +32,7 @@
 	border-radius: 0;
 }
 
-.tabstack-input {
+.tabstack-modal .tabstack-input {
 	width: 100%;
 	font-size: var(--font-ui-medium);
 	padding: var(--size-4-2) var(--size-4-1);
@@ -102,7 +102,8 @@
 
 .tabstack-breadcrumb {
 	color: var(--text-muted);
-	font-size: var(--font-ui-small);
+	/* Matches Obsidian's native suggestion-note sizing (12px at 15px UI). */
+	font-size: 0.8em;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
