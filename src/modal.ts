@@ -57,6 +57,16 @@ export class SwitcherModal extends Modal {
 			this.session.move(-1);
 			return false;
 		});
+		this.scope.register([], 'ArrowDown', (evt) => {
+			evt.preventDefault();
+			this.session.move(1);
+			return false;
+		});
+		this.scope.register([], 'ArrowUp', (evt) => {
+			evt.preventDefault();
+			this.session.move(-1);
+			return false;
+		});
 		this.scope.register(['Ctrl'], 'S', () => {
 			this.session.commit();
 			return false;

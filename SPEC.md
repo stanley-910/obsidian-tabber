@@ -16,6 +16,7 @@ real filterable list, not just a flash-cycle overlay.
 | `Ctrl+Tab` / `Tab`      | selection down                          |
 | `Ctrl+Shift+Tab` / `Shift+Tab` | selection up                     |
 | `Ctrl+J` / `Ctrl+K`     | selection down / up (vim)               |
+| `↓` / `↑`               | selection down / up                     |
 | typed text              | fuzzy filter the list                   |
 | `Enter`                 | commit — stay on selected tab           |
 | `Cmd+Enter`             | open selected in a split right of origin |
@@ -24,7 +25,8 @@ real filterable list, not just a flash-cycle overlay.
 | `Ctrl+S`                | commit while Ctrl is still held         |
 
 Rows show the tab title with folder and tags breadcrumbs beneath
-(switcher-plus style).
+(switcher-plus style). A file open in several tabs is listed once — the
+most recently used tab wins under MRU ordering.
 
 ### Preview mode (setting, on by default)
 

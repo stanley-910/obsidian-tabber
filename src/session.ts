@@ -1,4 +1,5 @@
 import {
+	FileView,
 	ItemView,
 	prepareFuzzySearch,
 	SearchResult,
@@ -35,9 +36,8 @@ export class SwitchSession {
 	private readonly modal: SwitcherModal;
 
 	constructor(private plugin: TabStackPlugin) {
-		this.leaves = orderLeaves(
-			this.collectLeaves(),
-			plugin.settings.ordering
+		this.leaves = dedupeLeaves(
+			orderLeaves(this.collectLeaves(), plugin.settings.ordering)
 		);
 		this.rows = this.leaves.map((leaf) => ({ leaf, match: null }));
 		this.originalLeaf =
@@ -264,4 +264,24 @@ export class SwitchSession {
 		});
 		return collected;
 	}
+}
+
+/**
+ * A file open in several tabs is listed once. Runs after ordering, so the
+ * first duplicate wins — under MRU that is the most recently used tab.
+ * Non-file views (graph, canvas panes, etc.) are never deduped.
+ */
+function dedupeLeaves(leaves: WorkspaceLeaf[]): WorkspaceLeaf[] {
+	const seen = new Set<string>();
+	return leaves.filter((leaf) => {
+		const file = leaf.view instanceof FileView ? leaf.view.file : null;
+		if (!file) {
+			return true;
+		}
+		if (seen.has(file.path)) {
+			return false;
+		}
+		seen.add(file.path);
+		return true;
+	});
 }
