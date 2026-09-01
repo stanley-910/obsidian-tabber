@@ -1,5 +1,5 @@
 {
-	"name": "tabstack",
+	"name": "tabber",
 	"version": "1.0.0",
 	"description": "Configurable MRU tab switcher for Obsidian",
 	"main": "main.js",

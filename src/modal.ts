@@ -6,7 +6,7 @@ import {
 	setIcon,
 	TFile,
 } from 'obsidian';
-import type TabStackPlugin from './main';
+import type TabberPlugin from './main';
 import type { SwitchSession } from './session';
 
 export class SwitcherModal extends Modal {
@@ -14,7 +14,7 @@ export class SwitcherModal extends Modal {
 	private listEl!: HTMLElement;
 
 	constructor(
-		private plugin: TabStackPlugin,
+		private plugin: TabberPlugin,
 		private session: SwitchSession
 	) {
 		super(plugin.app);
@@ -90,15 +90,15 @@ export class SwitcherModal extends Modal {
 	}
 
 	onOpen(): void {
-		this.modalEl.addClass('tabstack-modal');
-		this.containerEl.addClass('tabstack-container');
+		this.modalEl.addClass('tabber-modal');
+		this.containerEl.addClass('tabber-container');
 		if (this.plugin.settings.preview) {
-			this.containerEl.addClass('tabstack-previewing');
+			this.containerEl.addClass('tabber-previewing');
 		}
-		this.listEl = this.contentEl.createDiv({ cls: 'tabstack-list' });
+		this.listEl = this.contentEl.createDiv({ cls: 'tabber-list' });
 		this.inputEl = this.contentEl.createEl('input', {
 			type: 'text',
-			cls: 'tabstack-input',
+			cls: 'tabber-input',
 			placeholder: 'Type to filter tabs…',
 		});
 		this.inputEl.addEventListener('input', () => {
@@ -116,16 +116,16 @@ export class SwitcherModal extends Modal {
 		const rows = this.session.visibleRows;
 		if (rows.length === 0) {
 			this.listEl.createDiv({
-				cls: 'tabstack-empty',
+				cls: 'tabber-empty',
 				text: 'No matching tabs',
 			});
 			return;
 		}
 		rows.forEach((row, index) => {
-			const rowEl = this.listEl.createDiv({ cls: 'tabstack-row' });
-			const contentEl = rowEl.createDiv({ cls: 'tabstack-row-content' });
-			const titleEl = contentEl.createDiv({ cls: 'tabstack-row-title' });
-			const textEl = titleEl.createSpan({ cls: 'tabstack-row-title-text' });
+			const rowEl = this.listEl.createDiv({ cls: 'tabber-row' });
+			const contentEl = rowEl.createDiv({ cls: 'tabber-row-content' });
+			const titleEl = contentEl.createDiv({ cls: 'tabber-row-title' });
+			const textEl = titleEl.createSpan({ cls: 'tabber-row-title-text' });
 			const title = row.leaf.getDisplayText();
 			if (row.match) {
 				renderMatches(textEl, title, row.match.matches);
@@ -137,13 +137,13 @@ export class SwitcherModal extends Modal {
 			const viewType = row.leaf.view.getViewType();
 			if (viewType !== 'markdown' && viewType !== 'empty') {
 				setIcon(
-					titleEl.createSpan({ cls: 'tabstack-row-type-icon' }),
+					titleEl.createSpan({ cls: 'tabber-row-type-icon' }),
 					row.leaf.view.getIcon()
 				);
 			}
 			this.renderBreadcrumbs(contentEl, row.leaf.view);
 			if (row.leaf.getViewState().pinned) {
-				setIcon(rowEl.createSpan({ cls: 'tabstack-row-pin' }), 'pin');
+				setIcon(rowEl.createSpan({ cls: 'tabber-row-pin' }), 'pin');
 			}
 			if (index === this.session.selectedIndex) {
 				rowEl.addClass('is-selected');
@@ -182,12 +182,12 @@ export class SwitcherModal extends Modal {
 	}
 
 	private breadcrumb(parent: HTMLElement, icon: string, text: string): void {
-		const rowEl = parent.createDiv({ cls: 'tabstack-breadcrumb-row' });
+		const rowEl = parent.createDiv({ cls: 'tabber-breadcrumb-row' });
 		setIcon(
-			rowEl.createSpan({ cls: 'tabstack-breadcrumb-icon' }),
+			rowEl.createSpan({ cls: 'tabber-breadcrumb-icon' }),
 			icon
 		);
-		rowEl.createSpan({ cls: 'tabstack-breadcrumb', text });
+		rowEl.createSpan({ cls: 'tabber-breadcrumb', text });
 	}
 
 	onClose(): void {

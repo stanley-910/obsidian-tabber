@@ -1,4 +1,4 @@
-# TabStack — spec
+# Tabber — spec
 
 A from-scratch Obsidian tab switcher. Not a fork of Vinzent03/tab-switcher.
 Leverages native workspace APIs (`setActiveLeaf`, `leaf.activeTime`,

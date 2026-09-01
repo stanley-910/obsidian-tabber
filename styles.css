@@ -1,10 +1,10 @@
 /* Pin the switcher top-center (quick-switcher style) instead of
    vertically centered. */
-.tabstack-container {
+.tabber-container {
 	align-items: flex-start;
 }
 
-.tabstack-modal {
+.tabber-modal {
 	width: min(480px, 90vw);
 	margin-top: 12vh;
 	padding-top: var(--size-4-2);
@@ -12,18 +12,18 @@
 
 /* No close button (newer Obsidian uses .modal-header-button, older
    .modal-close-button) and no empty header block eating vertical space. */
-.tabstack-modal .modal-close-button,
-.tabstack-modal .modal-header-button,
-.tabstack-modal .modal-header {
+.tabber-modal .modal-close-button,
+.tabber-modal .modal-header-button,
+.tabber-modal .modal-header {
 	display: none;
 }
 
 /* Flat, quick-switcher-style filter input below the list: no box, no
    theme focus ring, just a faint hairline divider above. */
-.tabstack-modal .tabstack-input,
-.tabstack-modal .tabstack-input:focus,
-.tabstack-modal .tabstack-input:focus-visible,
-.tabstack-modal .tabstack-input:hover {
+.tabber-modal .tabber-input,
+.tabber-modal .tabber-input:focus,
+.tabber-modal .tabber-input:focus-visible,
+.tabber-modal .tabber-input:hover {
 	border: none;
 	border-top: 1px solid
 		color-mix(in srgb, var(--background-modifier-border) 50%, transparent);
@@ -33,14 +33,14 @@
 	border-radius: 0;
 }
 
-.tabstack-modal .tabstack-input {
+.tabber-modal .tabber-input {
 	width: 100%;
 	font-size: var(--font-ui-medium);
 	padding: var(--size-4-2) var(--size-4-1);
 	margin-top: var(--size-4-2);
 }
 
-.tabstack-list {
+.tabber-list {
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
@@ -48,7 +48,7 @@
 	overflow-y: auto;
 }
 
-.tabstack-row {
+.tabber-row {
 	display: flex;
 	align-items: flex-start;
 	gap: var(--size-4-2);
@@ -57,63 +57,63 @@
 	cursor: var(--cursor);
 }
 
-.tabstack-row.is-selected {
+.tabber-row.is-selected {
 	background-color: var(--background-modifier-hover);
 }
 
-.tabstack-row-content {
+.tabber-row-content {
 	flex: 1;
 	min-width: 0;
 }
 
-.tabstack-row-title {
+.tabber-row-title {
 	display: flex;
 	align-items: center;
 	gap: var(--size-2-2);
 }
 
-.tabstack-row-title-text {
+.tabber-row-title-text {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
 /* Type icon after the name, only for special views (excalidraw, canvas…). */
-.tabstack-row-type-icon {
+.tabber-row-type-icon {
 	display: flex;
 	flex-shrink: 0;
 	color: var(--text-muted);
 }
 
-.tabstack-row-type-icon svg {
+.tabber-row-type-icon svg {
 	width: 1em;
 	height: 1em;
 }
 
 /* Breadcrumb rows (folder, tags) under the title — switcher-plus style. */
-.tabstack-breadcrumb-row {
+.tabber-breadcrumb-row {
 	display: flex;
 	align-items: center;
 	gap: 4px;
 }
 
-.tabstack-breadcrumb-row + .tabstack-breadcrumb-row {
+.tabber-breadcrumb-row + .tabber-breadcrumb-row {
 	margin-top: 2px;
 }
 
-.tabstack-breadcrumb-icon {
+.tabber-breadcrumb-icon {
 	display: flex;
 	align-items: center;
 	flex-shrink: 0;
 	color: var(--text-faint);
 }
 
-.tabstack-breadcrumb-icon svg {
+.tabber-breadcrumb-icon svg {
 	width: 1em;
 	height: 1em;
 }
 
-.tabstack-breadcrumb {
+.tabber-breadcrumb {
 	color: var(--text-muted);
 	/* Matches Obsidian's native suggestion-note sizing (12px at 15px UI). */
 	font-size: 0.8em;
@@ -122,12 +122,12 @@
 	white-space: nowrap;
 }
 
-.tabstack-row-pin {
+.tabber-row-pin {
 	display: flex;
 	color: var(--text-faint);
 }
 
-.tabstack-empty {
+.tabber-empty {
 	color: var(--text-muted);
 	padding: var(--size-4-2);
 	text-align: center;
@@ -135,6 +135,6 @@
 
 /* Preview mode: no backdrop, so the previewed tab is fully visible
    behind the switcher. */
-.tabstack-previewing .modal-bg {
+.tabber-previewing .modal-bg {
 	opacity: 0;
 }

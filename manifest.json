@@ -1,6 +1,6 @@
 {
-	"id": "tabstack",
-	"name": "TabStack",
+	"id": "tabber",
+	"name": "Tabber",
 	"version": "0.1.0",
 	"minAppVersion": "1.1.0",
 	"description": "Configurable MRU tab switcher: filterable modal, vim-style navigation, live background tab preview.",

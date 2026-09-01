@@ -1,9 +1,9 @@
 import { App, PluginSettingTab, Setting } from 'obsidian';
-import type TabStackPlugin from './main';
+import type TabberPlugin from './main';
 
 export type OrderingMode = 'mru' | 'layout';
 
-export interface TabStackSettings {
+export interface TabberSettings {
 	ordering: OrderingMode;
 	preview: boolean;
 	/** Hold the trigger modifier this long (ms) and the modal goes sticky. */
@@ -13,7 +13,7 @@ export interface TabStackSettings {
 	sameWindowOnly: boolean;
 }
 
-export const DEFAULT_SETTINGS: TabStackSettings = {
+export const DEFAULT_SETTINGS: TabberSettings = {
 	ordering: 'mru',
 	preview: true,
 	stickyHoldMs: 500,
@@ -22,10 +22,10 @@ export const DEFAULT_SETTINGS: TabStackSettings = {
 	sameWindowOnly: true,
 };
 
-export class TabStackSettingTab extends PluginSettingTab {
+export class TabberSettingTab extends PluginSettingTab {
 	constructor(
 		app: App,
-		private plugin: TabStackPlugin
+		private plugin: TabberPlugin
 	) {
 		super(app, plugin);
 	}

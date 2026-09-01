@@ -1,4 +1,4 @@
-# TabStack
+# Tabber
 
 A configurable tab switcher for Obsidian, built from scratch. MRU or layout
 ordering, a filterable vertical modal, vim-style navigation, and live
@@ -6,7 +6,7 @@ background preview of the selected tab.
 
 See `SPEC.md` for the full interaction model. Highlights:
 
-- Bind **Ctrl+Tab / Ctrl+Shift+Tab** to the `TabStack: Cycle forward /
+- Bind **Ctrl+Tab / Ctrl+Shift+Tab** to the `Tabber: Cycle forward /
   backward` commands. One press + release = instant switch to the previous
   tab. A second navigation step (or typing) makes the modal **sticky**.
 - In the modal: type to fuzzy-filter, `Tab`/`Shift+Tab` or `Ctrl+J`/`Ctrl+K`

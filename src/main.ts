@@ -2,22 +2,22 @@ import { Notice, Plugin } from 'obsidian';
 import { SwitchSession } from './session';
 import {
 	DEFAULT_SETTINGS,
-	TabStackSettings,
-	TabStackSettingTab,
+	TabberSettings,
+	TabberSettingTab,
 } from './settings';
 
 // Shift is excluded: it is part of the backward binding and of Shift+Tab
 // navigation, so it can never be the hold-to-release modifier.
 const HOLD_MODIFIER_KEYS = new Set(['Control', 'Meta', 'Alt']);
 
-export default class TabStackPlugin extends Plugin {
-	settings!: TabStackSettings;
+export default class TabberPlugin extends Plugin {
+	settings!: TabberSettings;
 	private session: SwitchSession | null = null;
 	private heldModifiers = new Set<string>();
 
 	async onload() {
 		await this.loadSettings();
-		this.addSettingTab(new TabStackSettingTab(this.app, this));
+		this.addSettingTab(new TabberSettingTab(this.app, this));
 
 		this.addCommand({
 			id: 'cycle-forward',
@@ -85,7 +85,7 @@ export default class TabStackPlugin extends Plugin {
 
 	async loadSettings() {
 		const stored = (await this.loadData()) as
-			| Partial<TabStackSettings>
+			| Partial<TabberSettings>
 			| null;
 		this.settings = Object.assign({}, DEFAULT_SETTINGS, stored);
 	}

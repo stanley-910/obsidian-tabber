@@ -5,7 +5,7 @@ import {
 	SearchResult,
 	WorkspaceLeaf,
 } from 'obsidian';
-import type TabStackPlugin from './main';
+import type TabberPlugin from './main';
 import { SwitcherModal } from './modal';
 import { orderLeaves } from './ordering';
 
@@ -35,7 +35,7 @@ export class SwitchSession {
 	private holdModifiers: ReadonlySet<string> = new Set();
 	private readonly modal: SwitcherModal;
 
-	constructor(private plugin: TabStackPlugin) {
+	constructor(private plugin: TabberPlugin) {
 		this.leaves = dedupeLeaves(
 			orderLeaves(this.collectLeaves(), plugin.settings.ordering)
 		);
