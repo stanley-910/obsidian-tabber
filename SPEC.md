@@ -25,8 +25,10 @@ real filterable list, not just a flash-cycle overlay.
 | `Ctrl+S`                | commit while Ctrl is still held         |
 
 Rows show the tab title with folder and tags breadcrumbs beneath
-(switcher-plus style). A file open in several tabs is listed once — the
-most recently used tab wins under MRU ordering.
+(switcher-plus style); tags are comma-separated. Regular notes get no
+icon; special views (excalidraw, canvas, graph, …) show their type icon
+after the name. A file open in several tabs is listed once — the most
+recently used tab wins under MRU ordering.
 
 ### Preview mode (setting, on by default)
 

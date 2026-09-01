@@ -61,21 +61,33 @@
 	background-color: var(--background-modifier-hover);
 }
 
-.tabstack-row-icon {
-	display: flex;
-	color: var(--icon-color);
-	margin-top: 3px;
-}
-
 .tabstack-row-content {
 	flex: 1;
 	min-width: 0;
 }
 
 .tabstack-row-title {
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-2);
+}
+
+.tabstack-row-title-text {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+/* Type icon after the name, only for special views (excalidraw, canvas…). */
+.tabstack-row-type-icon {
+	display: flex;
+	flex-shrink: 0;
+	color: var(--text-muted);
+}
+
+.tabstack-row-type-icon svg {
+	width: 1em;
+	height: 1em;
 }
 
 /* Breadcrumb rows (folder, tags) under the title — switcher-plus style. */

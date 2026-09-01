@@ -123,15 +123,23 @@ export class SwitcherModal extends Modal {
 		}
 		rows.forEach((row, index) => {
 			const rowEl = this.listEl.createDiv({ cls: 'tabstack-row' });
-			const iconEl = rowEl.createSpan({ cls: 'tabstack-row-icon' });
-			setIcon(iconEl, row.leaf.view.getIcon());
 			const contentEl = rowEl.createDiv({ cls: 'tabstack-row-content' });
 			const titleEl = contentEl.createDiv({ cls: 'tabstack-row-title' });
+			const textEl = titleEl.createSpan({ cls: 'tabstack-row-title-text' });
 			const title = row.leaf.getDisplayText();
 			if (row.match) {
-				renderMatches(titleEl, title, row.match.matches);
+				renderMatches(textEl, title, row.match.matches);
 			} else {
-				titleEl.setText(title);
+				textEl.setText(title);
+			}
+			// Regular notes need no icon; special views (excalidraw, canvas,
+			// graph, …) get their type icon after the name.
+			const viewType = row.leaf.view.getViewType();
+			if (viewType !== 'markdown' && viewType !== 'empty') {
+				setIcon(
+					titleEl.createSpan({ cls: 'tabstack-row-type-icon' }),
+					row.leaf.view.getIcon()
+				);
 			}
 			this.renderBreadcrumbs(contentEl, row.leaf.view);
 			if (row.leaf.getViewState().pinned) {
@@ -168,7 +176,7 @@ export class SwitcherModal extends Modal {
 				tags
 					.slice(0, 3)
 					.map((t) => t.replace(/^#/, ''))
-					.join(' ')
+					.join(', ')
 			);
 		}
 	}
