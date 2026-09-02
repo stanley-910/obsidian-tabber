@@ -48,7 +48,7 @@ The modal sits top-center (quick-switcher style), no close button.
   (default 500).
 - **Scope**: skip pinned tabs; include/exclude sidebars; same-window only.
 
-## Modal lifetime (resolved Q1, revised: time-based)
+## Modal lifetime
 
 Stickiness is purely **time-based**. Opening the switcher with a held
 modifier starts a timer (default 500 ms, configurable). Release the
@@ -57,13 +57,21 @@ immediately — regardless of how many navigation steps were taken. Still
 holding when the timer fires makes the modal **sticky**: release is then a
 no-op and only `Enter` / `Ctrl+S` (commit) or `Shift+Enter` / `Esc`
 (revert) closes it. Opened with no modifier held (command palette), the
-modal is sticky from the start.
-
-(Superseded rule, kept for history: sticky used to trigger on the second
-navigation step or first typed character.)
+modal is sticky from the start. Typing a filter or closing a tab with
+`Alt+X` also makes the modal sticky — deliberate engagement should never
+be cut short by a modifier release.
 
 `Ctrl+S` exists because in sticky mode Ctrl is often still held; it commits
-without moving the hand to Enter. (Resolved Q2 — "open in split" rejected.)
+without moving the hand to Enter.
+
+`Cmd+Enter` opens the selected tab's view in a new vertical split beside
+the tab the switcher was opened from. `Alt+X` closes the selected tab in
+place; if the origin tab is closed this way, cancelling lands on the
+current selection instead.
+
+Losing window focus counts as a modifier release (keyup events are
+swallowed), so an un-stuck switcher commits on blur. Disabling the plugin
+while the switcher is open cancels it.
 
 ## Architecture
 

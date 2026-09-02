@@ -5,13 +5,13 @@ import {
 	renderMatches,
 	setIcon,
 	TFile,
+	View,
 } from 'obsidian';
 import type TabberPlugin from './main';
 import type { SwitchSession } from './session';
 
 export class SwitcherModal extends Modal {
-	private inputEl!: HTMLInputElement;
-	private listEl!: HTMLElement;
+	private listEl: HTMLElement | null = null;
 
 	constructor(
 		private plugin: TabberPlugin,
@@ -96,33 +96,34 @@ export class SwitcherModal extends Modal {
 			this.containerEl.addClass('tabber-previewing');
 		}
 		this.listEl = this.contentEl.createDiv({ cls: 'tabber-list' });
-		this.inputEl = this.contentEl.createEl('input', {
+		const inputEl = this.contentEl.createEl('input', {
 			type: 'text',
 			cls: 'tabber-input',
 			placeholder: 'Type to filter tabs…',
 		});
-		this.inputEl.addEventListener('input', () => {
-			this.session.setFilter(this.inputEl.value);
+		inputEl.addEventListener('input', () => {
+			this.session.setFilter(inputEl.value);
 		});
-		this.inputEl.focus();
+		inputEl.focus();
 		this.render();
 	}
 
 	render(): void {
-		if (!this.listEl) {
+		const listEl = this.listEl;
+		if (!listEl) {
 			return;
 		}
-		this.listEl.empty();
+		listEl.empty();
 		const rows = this.session.visibleRows;
 		if (rows.length === 0) {
-			this.listEl.createDiv({
+			listEl.createDiv({
 				cls: 'tabber-empty',
 				text: 'No matching tabs',
 			});
 			return;
 		}
 		rows.forEach((row, index) => {
-			const rowEl = this.listEl.createDiv({ cls: 'tabber-row' });
+			const rowEl = listEl.createDiv({ cls: 'tabber-row' });
 			const contentEl = rowEl.createDiv({ cls: 'tabber-row-content' });
 			const titleEl = contentEl.createDiv({ cls: 'tabber-row-title' });
 			const textEl = titleEl.createSpan({ cls: 'tabber-row-title-text' });
@@ -156,7 +157,7 @@ export class SwitcherModal extends Modal {
 	}
 
 	/** Folder and tags rows under the title, switcher-plus style. */
-	private renderBreadcrumbs(contentEl: HTMLElement, view: unknown): void {
+	private renderBreadcrumbs(contentEl: HTMLElement, view: View): void {
 		const file =
 			view instanceof FileView && view.file instanceof TFile
 				? view.file

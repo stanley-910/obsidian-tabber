@@ -33,7 +33,8 @@ export class SwitchSession {
 	private stickyTimer: number | null = null;
 	private outcome: Outcome = 'pending';
 	private holdModifiers: ReadonlySet<string> = new Set();
-	private readonly modal: SwitcherModal;
+	/** Created in start(); a non-viable session never builds a modal. */
+	private modal!: SwitcherModal;
 
 	constructor(private plugin: TabberPlugin) {
 		this.leaves = dedupeLeaves(
@@ -42,7 +43,6 @@ export class SwitchSession {
 		this.rows = this.leaves.map((leaf) => ({ leaf, match: null }));
 		this.originalLeaf =
 			plugin.app.workspace.getActiveViewOfType(ItemView)?.leaf ?? null;
-		this.modal = new SwitcherModal(plugin, this);
 	}
 
 	get viable(): boolean {
@@ -65,6 +65,7 @@ export class SwitchSession {
 	 * holding past the configured delay makes the modal stick.
 	 */
 	start(direction: 1 | -1, heldModifiers: ReadonlySet<string>): void {
+		this.modal = new SwitcherModal(this.plugin, this);
 		this.holdModifiers = new Set(heldModifiers);
 		if (this.holdModifiers.size === 0) {
 			this.sticky = true;
@@ -214,7 +215,9 @@ export class SwitchSession {
 				target = this.originalLeaf;
 			}
 		} else {
-			target = this.originalLeaf;
+			// Revert. If the origin tab was closed with Alt+X, land on the
+			// current selection rather than leaving focus nowhere.
+			target = this.originalLeaf ?? this.selectedLeaf();
 		}
 		// Defer past Modal's own close cleanup, which restores focus to the
 		// element focused before the modal opened and would otherwise put

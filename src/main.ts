@@ -51,6 +51,11 @@ export default class TabberPlugin extends Plugin {
 		});
 	}
 
+	onunload(): void {
+		// Don't strand an open switcher when the plugin is disabled.
+		this.session?.revert();
+	}
+
 	private trackModifier(evt: KeyboardEvent, down: boolean): void {
 		if (!HOLD_MODIFIER_KEYS.has(evt.key)) {
 			return;
