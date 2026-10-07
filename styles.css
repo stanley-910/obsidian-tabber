@@ -46,6 +46,13 @@
 	gap: 2px;
 	max-height: 50vh;
 	overflow-y: auto;
+	/* Bleed through the modal's side padding so the scrollbar sits on the
+	   modal edge (command-palette style) instead of inside the content
+	   gutter; matching inner padding keeps the rows where they were. */
+	margin-left: calc(-1 * var(--size-4-4));
+	margin-right: calc(-1 * var(--size-4-4));
+	padding-left: var(--size-4-4);
+	padding-right: var(--size-4-4);
 }
 
 .tabber-row {
@@ -95,6 +102,9 @@
 	display: flex;
 	align-items: center;
 	gap: 4px;
+	/* Matches Obsidian's native suggestion-note sizing (12px at 15px UI).
+	   Set on the row so the 1em icon shrinks with the text. */
+	font-size: 0.8em;
 }
 
 .tabber-breadcrumb-row + .tabber-breadcrumb-row {
@@ -115,8 +125,6 @@
 
 .tabber-breadcrumb {
 	color: var(--text-muted);
-	/* Matches Obsidian's native suggestion-note sizing (12px at 15px UI). */
-	font-size: 0.8em;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -137,4 +145,30 @@
    behind the switcher. */
 .tabber-previewing .modal-bg {
 	opacity: 0;
+}
+
+/* Jump-to-tab labels, fixed over each tab header. */
+.tabber-hint {
+	position: fixed;
+	z-index: var(--layer-notice);
+	transform: translateY(-50%);
+	pointer-events: none;
+	padding: 0 var(--size-2-2);
+	border-radius: var(--radius-s);
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+	font-family: var(--font-monospace);
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-bold);
+	line-height: 1.4;
+	text-transform: uppercase;
+	box-shadow: var(--shadow-s);
+}
+
+.tabber-hint.is-hidden {
+	display: none;
+}
+
+.tabber-hint-typed {
+	opacity: 0.45;
 }

@@ -1,7 +1,7 @@
 {
 	"name": "tabber",
-	"version": "0.1.0",
-	"description": "Configurable MRU tab switcher for Obsidian",
+	"version": "0.2.0",
+	"description": "Keyboard navigation for tabs and sidebars in Obsidian",
 	"main": "main.js",
 	"type": "module",
 	"scripts": {
@@ -13,7 +13,9 @@
 	"keywords": [
 		"obsidian",
 		"obsidian-plugin",
-		"tab-switcher"
+		"tab-switcher",
+		"sidebar",
+		"focus"
 	],
 	"license": "0-BSD",
 	"devDependencies": {

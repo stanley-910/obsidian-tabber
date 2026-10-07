@@ -11,6 +11,10 @@ export interface TabberSettings {
 	skipPinned: boolean;
 	includeSidebars: boolean;
 	sameWindowOnly: boolean;
+	/** Bare Tab / Shift+Tab cycle panes while focus is inside a sidebar. */
+	sidebarTabCycling: boolean;
+	/** Characters used for jump labels, best keys first. */
+	hintKeys: string;
 }
 
 export const DEFAULT_SETTINGS: TabberSettings = {
@@ -20,6 +24,8 @@ export const DEFAULT_SETTINGS: TabberSettings = {
 	skipPinned: false,
 	includeSidebars: false,
 	sameWindowOnly: true,
+	sidebarTabCycling: true,
+	hintKeys: 'asdfghjklqwertyuiopzxcvbnm',
 };
 
 export class TabberSettingTab extends PluginSettingTab {
@@ -110,6 +116,39 @@ export class TabberSettingTab extends PluginSettingTab {
 					.setValue(this.plugin.settings.sameWindowOnly)
 					.onChange(async (value) => {
 						this.plugin.settings.sameWindowOnly = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl).setName('Jump').setHeading();
+
+		new Setting(containerEl)
+			.setName('Hint keys')
+			.setDesc(
+				'Characters for jump labels, best keys first. Earlier characters become single-key labels; later ones prefix two-key labels when there are more tabs than keys.'
+			)
+			.addText((t) =>
+				t
+					.setPlaceholder(DEFAULT_SETTINGS.hintKeys)
+					.setValue(this.plugin.settings.hintKeys)
+					.onChange(async (value) => {
+						this.plugin.settings.hintKeys = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl).setName('Sidebars').setHeading();
+
+		new Setting(containerEl)
+			.setName('Tab cycles sidebar panes')
+			.setDesc(
+				'While focus is in a sidebar, Tab and Shift+Tab move to its next and previous pane. A sidebar with one pane keeps native Tab.'
+			)
+			.addToggle((t) =>
+				t
+					.setValue(this.plugin.settings.sidebarTabCycling)
+					.onChange(async (value) => {
+						this.plugin.settings.sidebarTabCycling = value;
 						await this.plugin.saveSettings();
 					})
 			);

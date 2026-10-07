@@ -1,6 +1,5 @@
 import {
 	FileView,
-	ItemView,
 	prepareFuzzySearch,
 	SearchResult,
 	WorkspaceLeaf,
@@ -8,6 +7,8 @@ import {
 import type TabberPlugin from './main';
 import { SwitcherModal } from './modal';
 import { orderLeaves } from './ordering';
+import { dockOf, focusedLeaf } from './leaves';
+import { landOn } from './sidebar';
 
 export interface SwitcherRow {
 	leaf: WorkspaceLeaf;
@@ -41,12 +42,12 @@ export class SwitchSession {
 			orderLeaves(this.collectLeaves(), plugin.settings.ordering)
 		);
 		this.rows = this.leaves.map((leaf) => ({ leaf, match: null }));
-		this.originalLeaf =
-			plugin.app.workspace.getActiveViewOfType(ItemView)?.leaf ?? null;
+		this.originalLeaf = focusedLeaf(plugin.app);
 	}
 
+	/** There is a tab other than the one focus is in. */
 	get viable(): boolean {
-		return this.leaves.length >= 2;
+		return this.leaves.some((leaf) => leaf !== this.originalLeaf);
 	}
 
 	get visibleRows(): readonly SwitcherRow[] {
@@ -76,12 +77,13 @@ export class SwitchSession {
 				}
 			}, this.plugin.settings.stickyHoldMs);
 		}
-		if (this.originalLeaf) {
-			const index = this.leaves.indexOf(this.originalLeaf);
-			if (index >= 0) {
-				this.selectionIndex = index;
-			}
-		}
+		// Step off the origin. An origin outside the list (a sidebar, a
+		// skipped pinned tab) sits just before the first row, so forward
+		// lands on the most recent tab instead of skipping it.
+		const origin = this.originalLeaf
+			? this.leaves.indexOf(this.originalLeaf)
+			: -1;
+		this.selectionIndex = origin >= 0 ? origin : direction === 1 ? -1 : 0;
 		this.modal.open();
 		this.move(direction);
 	}
@@ -225,7 +227,7 @@ export class SwitchSession {
 		// bug when committing to a leaf in another split).
 		window.setTimeout(() => {
 			if (target) {
-				workspace.setActiveLeaf(target, { focus: true });
+				void landOn(this.plugin.app, target, this.plugin.memory);
 			}
 		}, 0);
 		this.plugin.onSessionEnd(this);
@@ -244,14 +246,11 @@ export class SwitchSession {
 	}
 
 	private collectLeaves(): WorkspaceLeaf[] {
-		const workspace = this.plugin.app.workspace;
+		const app = this.plugin.app;
 		const settings = this.plugin.settings;
 		const collected: WorkspaceLeaf[] = [];
-		workspace.iterateAllLeaves((leaf) => {
-			const root = leaf.getRoot();
-			const inSidebar =
-				root === workspace.leftSplit || root === workspace.rightSplit;
-			if (inSidebar && !settings.includeSidebars) {
+		app.workspace.iterateAllLeaves((leaf) => {
+			if (dockOf(app, leaf) && !settings.includeSidebars) {
 				return;
 			}
 			if (

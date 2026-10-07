@@ -47,6 +47,9 @@ The modal sits top-center (quick-switcher style), no close button.
 - **Hold-to-stick delay**: ms of modifier hold before the modal goes sticky
   (default 500).
 - **Scope**: skip pinned tabs; include/exclude sidebars; same-window only.
+- **Hint keys**: jump label alphabet, best keys first (default
+  `asdfghjklqwertyuiopzxcvbnm`).
+- **Tab cycles sidebar panes**: on/off (default on).
 
 ## Modal lifetime
 
@@ -73,12 +76,60 @@ Losing window focus counts as a modifier release (keyup events are
 swallowed), so an un-stuck switcher commits on blur. Disabling the plugin
 while the switcher is open cancels it.
 
+## Opening from outside the list
+
+The origin is the leaf holding keyboard focus (falling back to the active
+leaf), not `workspace.activeLeaf`, which goes stale. When the origin is not
+in the list — focus in a sidebar with sidebars excluded, or a skipped pinned
+tab — the first forward step lands on the first row rather than the second.
+Committing or reverting onto a sidebar leaf reveals it and restores the
+remembered focus element (see Sidebar focus).
+
+Modifier tracking is registered on every window, popouts included, so
+release-to-commit works in a popped-out window.
+
+## Sidebar focus
+
+Merged from the former Side Focus plugin.
+
+- **Toggle left / right sidebar focus**: focus in that sidebar → most
+  recent editor leaf; otherwise expand the dock if collapsed and enter its
+  most recent leaf. Never collapses.
+- **Tab / Shift+Tab** (capturing keydown, not a hotkey, since `Tab` must
+  still indent in the editor): while focus is inside a dock with two or more
+  panes, move to the next / previous pane, wrapping. Any Ctrl/Cmd/Alt passes
+  through. Setting: **Tab cycles sidebar panes** (default on).
+- **Focus memory**: a capturing `focusin` records, per sidebar leaf
+  (`WeakMap`, `WeakRef`), the last focused element. Entering a leaf restores
+  it; a re-rendered text field is re-found by shape; otherwise focus goes to
+  the first non-text focusable element, or the view container.
+
+## Jump to tab
+
+- Targets: every leaf whose `tabHeaderEl` (internal) has a nonzero rect
+  inside its tab bar's visible area. Ordered by group — main window,
+  right dock, popouts, left dock — then top, then left.
+- Labels are prefix-free: the first characters of the alphabet are single
+  keys; only as many trailing characters as needed become two-key
+  prefixes. Past alphabet² targets the rest go unlabelled.
+- Badges are `position: fixed` in each header's own document, placed once.
+  A capturing keydown on the invoking window narrows them; exact match →
+  `landOn`. Esc, a non-label key, a modifier chord (not swallowed),
+  mousedown, window blur, or `layout-change` cancels. Re-invoking toggles off.
+- Sidebar Tab cycling stands down while hints or any modal are open, so a
+  leader-key modal (e.g. Spacekeys) can bind `Tab` from inside a sidebar.
+
 ## Architecture
 
-- `src/main.ts` — plugin entry: commands, settings load, global key handling.
+- `src/main.ts` — plugin entry: commands, settings load, global key
+  handling across all windows.
 - `src/session.ts` — `SwitchSession`: snapshots ordered leaves at open,
   owns selection index, preview/commit/revert. One session per modal open.
 - `src/modal.ts` — `SwitcherModal`: rendering, filter input, key routing.
   Dumb view; delegates all state to the session.
 - `src/ordering.ts` — ordering strategies (MRU, layout).
+- `src/leaves.ts` — dock geometry and "where is focus" helpers.
+- `src/sidebar.ts` — sidebar toggles, pane cycling, `landOn`.
+- `src/hints.ts` — `HintSession` and label generation for Jump to tab.
+- `src/memory.ts` — `FocusMemory`: last focused element per sidebar leaf.
 - `src/settings.ts` — settings tab + defaults.
